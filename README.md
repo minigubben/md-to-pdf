@@ -2,6 +2,8 @@
 
 Convert a folder of Markdown files to PDF files using Node.js and pnpm.
 
+Mermaid diagrams in fenced code blocks are rendered automatically during PDF generation.
+
 ## Requirements
 
 - Node.js 18+
@@ -68,3 +70,4 @@ pnpm run convert -- --help
 - Folder structure is preserved in the output directory.
 - If any file fails to convert, the tool continues processing other files and exits with code `1`.
 - If you see a "Could not find Chrome" error, run the browser install command above.
+- Mermaid fences such as ```` ```mermaid ```` are rendered as diagrams in the generated PDF.

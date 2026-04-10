@@ -3,8 +3,59 @@
 import path from "node:path";
 import fs from "node:fs/promises";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 import fg from "fast-glob";
 import { mdToPdf } from "md-to-pdf";
+
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const mermaidScriptPath = path.resolve(scriptDir, "../node_modules/mermaid/dist/mermaid.min.js");
+const mermaidCss = `
+.mermaid {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0;
+}
+
+.mermaid svg {
+  height: auto;
+  max-width: 100%;
+}
+`;
+const mermaidInitScript = `
+if (document.querySelector(".mermaid")) {
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: "loose"
+  });
+
+  mermaid.run({
+    querySelector: ".mermaid"
+  });
+}
+`;
+
+function escapeHtml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function createMermaidExtension() {
+  return {
+    renderer: {
+      code(token) {
+        if (token.lang?.trim().toLowerCase() !== "mermaid") {
+          return false;
+        }
+
+        return `<pre class="mermaid">${escapeHtml(token.text ?? "")}</pre>`;
+      }
+    }
+  };
+}
 
 function printHelp() {
   console.log(`
@@ -145,7 +196,13 @@ async function main() {
       const result = await mdToPdf(
         { path: file },
         {
-          dest: outputFilePath
+          dest: outputFilePath,
+          css: mermaidCss,
+          script: [
+            { path: mermaidScriptPath },
+            { content: mermaidInitScript }
+          ],
+          marked_extensions: [createMermaidExtension()]
         }
       );
 

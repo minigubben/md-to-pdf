@@ -17,6 +17,7 @@
   "license": "MIT",
   "dependencies": {
     "fast-glob": "^3.3.3",
-    "md-to-pdf": "^5.2.4"
+    "md-to-pdf": "^5.2.4",
+    "mermaid": "^11.14.0"
   }
 }
